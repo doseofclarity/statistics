@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CHN White Book: Vital Statistics & Epidemiology – PHN Module</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #6d28d9; border-radius: 8px; }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #fde047;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .locked-section { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+        .nav-btn.active { background-color: #ede9fe; color: #4c1d95; border-right: 4px solid #6d28d9; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { stat: { light: '#ede9fe', DEFAULT: '#6d28d9', dark: '#4c1d95' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-stat-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40"><i class="fa-solid fa-bars text-2xl"></i></button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none"><i class="fa-solid fa-chart-simple mr-2"></i> Vital Statistics</h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-all duration-300 shrink-0 border-r border-slate-200 overflow-y-auto">
+        <div class="p-6 bg-gradient-to-br from-stat-dark to-stat text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-chart-simple text-stat-light mr-2"></i> Vital Statistics</h1>
+            <p class="text-sm text-slate-300 mt-1">CHN White Book · Epidemiology & Data</p>
+        </div>
+        <div class="flex-1 py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden text-slate-400"></i> Home / Start</button></li>
+                <li><button onclick="showSection('intro')" id="btn-intro" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-chart-line w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 1. Intro to Vital Statistics & Rates</button></li>
+                <li><button onclick="showSection('specific')" id="btn-specific" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-baby-carriage w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 2. Specific Rates (IMR, MMR, etc.)</button></li>
+                <li><button onclick="showSection('morbidity')" id="btn-morbidity" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-disease w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 3. Morbidity Rates & Epidemiology</button></li>
+                <li><button onclick="showSection('sources')" id="btn-sources" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-database w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 4. Data Sources & FHSIS</button></li>
+                <li><button onclick="showSection('application')" id="btn-application" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-chart-pie w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 5. Application & Interpretation</button></li>
+                <li><button onclick="showSection('mnemonics')" id="btn-mnemonics" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-brain w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> 6. Mnemonic Appendix</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-stat mr-1"></i> Active Recall</span>
+            <span class="mr-3 text-sm font-bold text-slate-700 md:hidden"><i class="fa-solid fa-brain text-stat"></i></span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+            <!-- HOME -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-stat-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5"><i class="fa-solid fa-chart-simple text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-stat-light mb-6"><i class="fa-solid fa-calculator text-5xl"></i></div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase">CHN White Book · Epidemiology</h3>
+                        <h1 class="text-4xl md:text-6xl font-black leading-tight drop-shadow-md">Vital Statistics &<br>Health Indicators</h1>
+                        <p class="text-lg max-w-2xl mx-auto mt-6 text-slate-200">Master the rates, ratios, and data interpretation essential for public health nursing – from IMR to FHSIS.</p>
+                        <button onclick="unlockFirstSection()" class="mt-10 bg-slate-600 hover:bg-slate-500 text-white font-black py-4 px-12 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto">Begin Module <i class="fa-solid fa-arrow-right ml-3"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 1: Intro to Vital Statistics & Rates -->
+            <section id="intro" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-stat pb-3"><i class="fa-solid fa-chart-line text-stat mr-4"></i> Introduction to Vital Statistics & Rates</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="bg-stat-light/20 p-4 rounded-xl"><p><strong class="text-stat">Vital Statistics</strong> – systematic study of vital events (births, deaths, marriages, illnesses). Indicate health status of community and success/failure of health work (CHN White Book, p. 80-81).</p></div>
+                        <div class="bg-slate-50 p-4 rounded-xl"><p><strong>Rate vs Ratio:</strong> Rate = event / population at risk × multiplier (time dimension). Ratio = relationship between two quantities, no time requirement.</p></div>
+                    </div>
+                    <ul class="list-disc pl-6 mt-4 space-y-1">
+                        <li><strong>Crude rates</strong> – refer to total living population (e.g., CBR, CDR).</li>
+                        <li><strong>Specific rates</strong> – for a particular population group (age-specific, sex-specific, cause-specific).</li>
+                        <li>Multipliers: per 1,000 (birth/death rates), per 100,000 (disease-specific mortality).</li>
+                    </ul>
+                    <div class="bg-amber-50 p-3 rounded-lg mt-4 text-sm italic">Uses of vital statistics: indices of health status, bases for planning, monitoring, and evaluating health programs.</div>
+                    <button onclick="openQuiz('intro')" class="mt-8 w-full bg-stat text-white font-black py-4 rounded-xl shadow-md hover:bg-stat-dark transition-colors text-lg"><i class="fa-solid fa-list-check mr-3"></i> Take 10-Item Quiz (Unlocks next section)</button>
+                </div>
+            </section>
+
+            <!-- Section 2: Specific Rates (IMR, MMR, etc.) -->
+            <section id="specific" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-stat pb-3"><i class="fa-solid fa-baby-carriage text-stat mr-4"></i> Specific Mortality & Fertility Rates</h2>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div><p><strong class="text-stat">Infant Mortality Rate (IMR)</strong> = (Deaths under 1 year / Live births) × 1,000 – a key indicator of community health.</p></div>
+                        <div><p><strong class="text-stat">Maternal Mortality Ratio (MMR)</strong> = (Maternal deaths / Live births) × 100,000 – MDG/SDG indicator.</p></div>
+                        <div><p><strong class="text-stat">Neonatal Mortality Rate</strong> = (Deaths 0-28 days / Live births) × 1,000.</p></div>
+                        <div><p><strong class="text-stat">Post-neonatal Mortality Rate</strong> = (Deaths 28 days to 1 year / Live births) × 1,000.</p></div>
+                        <div><p><strong class="text-stat">Under‑5 Mortality Rate</strong> = (Deaths 0-4 years / Live births) × 1,000.</p></div>
+                        <div><p><strong class="text-stat">Crude Death Rate (CDR)</strong> = (Total deaths / Mid-year population) × 1,000.</p></div>
+                        <div><p><strong class="text-stat">Crude Birth Rate (CBR)</strong> = (Live births / Mid-year population) × 1,000.</p></div>
+                        <div><p><strong class="text-stat">Age‑Specific Death Rate</strong> = (Deaths in age group / Population in age group) × 100,000.</p></div>
+                    </div>
+                    <button onclick="openQuiz('specific')" class="mt-8 w-full bg-stat text-white font-black py-4 rounded-xl shadow-md hover:bg-stat-dark transition-colors text-lg"><i class="fa-solid fa-list-check mr-3"></i> Take 10-Item Quiz (Unlocks next section)</button>
+                </div>
+            </section>
+
+            <!-- Section 3: Morbidity Rates & Epidemiology -->
+            <section id="morbidity" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-stat pb-3"><i class="fa-solid fa-disease text-stat mr-4"></i> Morbidity Rates & Epidemiological Measures</h2>
+                    <div class="space-y-4">
+                        <div class="bg-purple-50 p-3 rounded-lg"><strong>Incidence Rate</strong> = (New cases in a period / Population at risk) × 100,000 – measures risk of developing disease.</div>
+                        <div class="bg-purple-50 p-3 rounded-lg"><strong>Prevalence Rate</strong> = (Total (new + old) cases at a point in time / Total population examined) × 100 – burden of disease.</div>
+                        <div class="bg-purple-50 p-3 rounded-lg"><strong>Attack Rate</strong> = (Number of persons acquiring disease / Number exposed) × 100 – used in outbreak investigation.</div>
+                        <div class="bg-purple-50 p-3 rounded-lg"><strong>Case Fatality Rate (CFR)</strong> = (Deaths from specific disease / Cases of same disease) × 100 – killing power of disease.</div>
+                        <div class="bg-purple-50 p-3 rounded-lg"><strong>Proportionate Mortality</strong> = (Deaths from specific cause / Total deaths) × 100 – shows relative importance.</div>
+                        <div class="bg-purple-50 p-3 rounded-lg"><strong>Adjusted/Standardized Rate</strong> – allows comparison between populations with different age structures (e.g., direct/indirect standardization).</div>
+                    </div>
+                    <button onclick="openQuiz('morbidity')" class="mt-8 w-full bg-stat text-white font-black py-4 rounded-xl shadow-md hover:bg-stat-dark transition-colors text-lg"><i class="fa-solid fa-list-check mr-3"></i> Take 10-Item Quiz (Unlocks next section)</button>
+                </div>
+            </section>
+
+            <!-- Section 4: Data Sources & FHSIS -->
+            <section id="sources" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-stat pb-3"><i class="fa-solid fa-database text-stat mr-4"></i> Data Sources & FHSIS</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Population census</strong> (NSO/PSA) – denominator data, demographic characteristics.</li>
+                        <li><strong>Registration of vital data</strong> – Local Civil Registry (births, deaths).</li>
+                        <li><strong>Health surveys</strong> – NDHS, FNRI surveys.</li>
+                        <li><strong>FHSIS (Field Health Service Information System)</strong> – standardized facility‑level data collection: Treatment Record, Target Client Lists, Reporting Forms (M‑1, M‑2, etc.).</li>
+                        <li><strong>Epidemiology & Surveillance Unit (ESU)</strong> – notifiable diseases, outbreak detection.</li>
+                    </ul>
+                    <div class="bg-gray-100 mt-4 p-3 rounded-lg text-sm"><i class="fa-regular fa-file-lines"></i> <strong>FHSIS Components:</strong> Family Treatment Record, Target Client Lists (EPI, prenatal, TB), Monthly/Quarterly reports. Aims to minimize recording burden while providing useful data for monitoring.</div>
+                    <button onclick="openQuiz('sources')" class="mt-8 w-full bg-stat text-white font-black py-4 rounded-xl shadow-md hover:bg-stat-dark transition-colors text-lg"><i class="fa-solid fa-list-check mr-3"></i> Take 10-Item Quiz (Unlocks next section)</button>
+                </div>
+            </section>
+
+            <!-- Section 5: Application & Interpretation -->
+            <section id="application" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-stat pb-3"><i class="fa-solid fa-chart-pie text-stat mr-4"></i> Application & Interpretation</h2>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div><h3 class="font-bold">Graphical Presentation</h3><ul class="list-disc pl-5"><li>Line graph – trends over time (e.g., IMR trends)</li><li>Bar graph – comparisons (causes of death)</li><li>Pie chart – proportionate mortality</li><li>Spot map – geographic clustering</li></ul></div>
+                        <div><h3 class="font-bold">PHN Role in Statistics</h3><ul class="list-disc pl-5"><li>Collects, tabulates, analyzes, interprets data</li><li>Recommends program redirection based on evidence</li><li>Uses FHSIS reports for monitoring</li><li>Conducts disease surveillance and outbreak investigation</li></ul></div>
+                    </div>
+                    <div class="bg-teal-50 mt-4 p-3 rounded-lg"><strong>Example:</strong> A barangay with IMR 45/1,000 (national average ~22) indicates urgent need for maternal & child health interventions.</div>
+                    <button onclick="openQuiz('application')" class="mt-8 w-full bg-stat text-white font-black py-4 rounded-xl shadow-md hover:bg-stat-dark transition-colors text-lg"><i class="fa-solid fa-list-check mr-3"></i> Take 10-Item Quiz (Unlocks next section)</button>
+                </div>
+            </section>
+
+            <!-- Section 6: Mnemonics -->
+            <section id="mnemonics" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-stat pb-3"><i class="fa-solid fa-brain text-stat mr-4"></i> Mnemonic Appendix</h2>
+                    <div class="overflow-x-auto rounded-xl border">
+                        <table class="w-full text-left text-sm md:text-base"><thead class="bg-stat-dark text-white"><tr><th class="p-3">Topic</th><th class="p-3">Mnemonic</th><th class="p-3">Meaning</th></tr></thead>
+                        <tbody><tr><td class="p-3 font-semibold">Vital statistics uses</td><td class="font-black">P M E</td><td class="reveal-text">Planning, Monitoring, Evaluation</td></tr>
+                        <tr class="bg-slate-50"><td class="p-3 font-semibold">Standard multiplier for IMR</td><td class="font-black">1,000</td><td class="reveal-text">Deaths under 1 year per 1,000 live births</td></tr>
+                        <tr><td class="p-3 font-semibold">IMR components</td><td class="font-black">N + P</td><td class="reveal-text">Neonatal + Post‑neonatal mortality rates</td></tr>
+                        <tr class="bg-slate-50"><td class="p-3 font-semibold">Morbidity measures</td><td class="font-black">I P A C</td><td class="reveal-text">Incidence, Prevalence, Attack rate, Case fatality</td></tr>
+                        <tr><td class="p-3 font-semibold">FHSIS components</td><td class="font-black">T T R</td><td class="reveal-text">Treatment record, Target client list, Reporting forms</td></tr>
+                        <tr class="bg-slate-50"><td class="p-3 font-semibold">Data sources</td><td class="font-black">C R S</td><td class="reveal-text">Census, Registration, Surveys</td></tr>
+                        </tbody>
+                    </table>
+                    <button onclick="openQuiz('final_quiz')" class="mt-8 w-full bg-amber-500 text-slate-900 font-black py-4 rounded-xl shadow-md hover:bg-amber-400 text-lg"><i class="fa-solid fa-graduation-cap mr-3"></i> Take Final 50‑Item Exam</button>
+                </div>
+            </section>
+
+            <!-- Final Quiz Section -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-400 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final 50‑Item Exam</h2>
+                    <p class="text-lg text-slate-600 mb-8">Comprehensive test on vital statistics, rates, FHSIS, and epidemiology. 75% to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-stat-dark text-white font-black py-4 rounded-xl shadow-md hover:bg-stat text-xl">Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Quiz Modal -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <p class="text-slate-600 mb-6 font-medium border-b pb-4">Score ≥75% to unlock next section.</p>
+            <div id="quiz-questions-container" class="space-y-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-stat text-white font-bold py-4 rounded-xl shadow-lg text-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100 border"></div>
+        </div>
+    </div>
+
+    <script>
+        let unlockedSections = ['home'];
+        // ========== 10‑QUESTION QUIZZES (based on CHN White Book statistics chapter) ==========
+        const quizzes = {
+            intro: { title: 'Quiz 1: Intro to Vital Statistics & Rates (10 items)', next: 'specific', questions: [
+                { q: "What is the definition of vital statistics?", options: ["Systematic study of births, deaths, marriages, and illnesses", "Only hospital statistics", "Budget reports", "Pharmacy inventory"], ans: 0 },
+                { q: "Which of the following best describes a 'rate'?", options: ["Event / population at risk × multiplier (with time dimension)", "Simple comparison of two numbers", "No denominator needed", "Always per 100"], ans: 0 },
+                { q: "Crude rates refer to:", options: ["Total living population", "Specific age group only", "Only males", "Only urban areas"], ans: 0 },
+                { q: "The multiplier for crude birth rate is usually:", options: ["1,000", "100", "100,000", "10"], ans: 0 },
+                { q: "Which of the following is a specific rate?", options: ["Age‑specific death rate", "Crude birth rate", "Crude death rate", "General population growth"], ans: 0 },
+                { q: "Vital statistics are primarily used for:", options: ["Planning, monitoring, evaluating health programs", "Only legal purposes", "Research exclusively", "Hospital admission"], ans: 0 },
+                { q: "A ratio differs from a rate because a ratio:", options: ["Has no time dimension and denominator not necessarily population at risk", "Always includes time", "Is always per 1,000", "Is only used for fertility"], ans: 0 },
+                { q: "Sources of population data for rates include:", options: ["National census (NSO/PSA)", "Patient satisfaction surveys", "Hospital bills", "Pharmacy receipts"], ans: 0 },
+                { q: "What does a crude death rate (CDR) measure?", options: ["Total deaths per 1,000 population", "Deaths under 1 year", "Maternal deaths", "Infant deaths"], ans: 0 },
+                { q: "Which of the following is NOT a vital event?", options: ["Hospital acquisition of new equipment", "Birth", "Death", "Marriage"], ans: 0 }
+            ] },
+            specific: { title: 'Quiz 2: Specific Rates (IMR, MMR, etc.)', next: 'morbidity', questions: [
+                { q: "Infant Mortality Rate (IMR) is calculated as:", options: ["(Deaths under 1 year / Live births) × 1,000", "(Maternal deaths / Live births) × 100,000", "(Deaths 0-28 days / Live births) × 1,000", "(Total deaths / Population) × 1,000"], ans: 0 },
+                { q: "Maternal Mortality Ratio (MMR) uses what multiplier?", options: ["100,000", "1,000", "10,000", "1,000,000"], ans: 0 },
+                { q: "Neonatal mortality refers to deaths within:", options: ["First 28 days of life", "First year of life", "First week only", "First 24 hours"], ans: 0 },
+                { q: "Post‑neonatal mortality period is:", options: ["28 days to 1 year", "Birth to 7 days", "1 year to 5 years", "First month only"], ans: 0 },
+                { q: "Under‑5 mortality rate is also known as:", options: ["Child mortality rate", "Infant mortality", "Maternal mortality", "Stillbirth rate"], ans: 0 },
+                { q: "A community with high IMR likely indicates:", options: ["Poor maternal and child health services", "Excellent health care", "High income", "Low fertility"], ans: 0 },
+                { q: "Cause‑specific death rate denominator is:", options: ["Mid‑year population", "Live births", "Total deaths", "Hospital admissions"], ans: 0 },
+                { q: "Sex‑specific death rate uses denominator:", options: ["Population of that sex", "Total population", "Live births of that sex", "Fertility rate"], ans: 0 },
+                { q: "Which rate is considered the best single indicator of a community's health status?", options: ["Infant Mortality Rate", "Crude Birth Rate", "General Fertility Rate", "Marriage Rate"], ans: 0 },
+                { q: "A barangay reports 5 infant deaths and 500 live births in one year. IMR is:", options: ["10 per 1,000", "5 per 1,000", "50 per 1,000", "100 per 1,000"], ans: 0 }
+            ] },
+            morbidity: { title: 'Quiz 3: Morbidity Rates & Epidemiology', next: 'sources', questions: [
+                { q: "Incidence rate measures:", options: ["New cases occurring in a specified period", "Total existing cases", "Deaths from a disease", "Births"], ans: 0 },
+                { q: "Prevalence is used to assess:", options: ["Burden of disease at a point in time", "Risk of developing disease", "Killing power of disease", "Fertility"], ans: 0 },
+                { q: "Attack rate is commonly used in:", options: ["Outbreak investigations", "Census", "Vital registration", "Hospital administration"], ans: 0 },
+                { q: "Case Fatality Rate (CFR) indicates:", options: ["Proportion of cases that die", "Number of new cases", "Population at risk", "Birth rate"], ans: 0 },
+                { q: "Proportionate mortality shows:", options: ["Percentage of total deaths due to a specific cause", "Risk of death", "Incidence rate", "Prevalence"], ans: 0 },
+                { q: "Adjusted/standardized rates are used to:", options: ["Compare populations with different age distributions", "Increase the rate artificially", "Hide true mortality", "Only for research"], ans: 0 },
+                { q: "In an outbreak of food poisoning, 50 persons ate the suspect food and 40 became ill. Attack rate is:", options: ["80%", "40%", "50%", "20%"], ans: 0 },
+                { q: "Which measure is most useful for chronic disease surveillance?", options: ["Prevalence", "Incidence", "Attack rate", "CFR"], ans: 0 },
+                { q: "A disease with high CFR is considered:", options: ["More lethal", "Highly infectious", "Benign", "Chronic"], ans: 0 },
+                { q: "If there are 200 new TB cases in a year in a population of 50,000, incidence rate per 100,000 is:", options: ["400 per 100,000", "200 per 100,000", "40 per 100,000", "4 per 100,000"], ans: 0 }
+            ] },
+            sources: { title: 'Quiz 4: Data Sources & FHSIS', next: 'application', questions: [
+                { q: "The primary source of denominator data for vital rates is:", options: ["Population census (PSA)", "Hospital records", "School enrollment", "Voter’s list"], ans: 0 },
+                { q: "FHSIS stands for:", options: ["Field Health Service Information System", "Family Health Survey Index System", "Federal Health Statistics", "Finance Health System"], ans: 0 },
+                { q: "Which of the following is a component of FHSIS?", options: ["Target Client List", "Surgical logbook", "Pharmacy inventory", "Legal documents"], ans: 0 },
+                { q: "The Family Treatment Record is part of:", options: ["FHSIS foundation", "PhilHealth", "Civil registry", "NBI clearance"], ans: 0 },
+                { q: "Which report form is used for monthly field health service activity?", options: ["FHSIS M-1", "FHSIS A-1", "FHSIS Q-3", "FHSIS E-1"], ans: 0 },
+                { q: "Death notifications are reported using:", options: ["FHSIS E-1 (Notification of Death)", "M-2", "M-1", "TCL"], ans: 0 },
+                { q: "Target Client Lists are maintained for which program?", options: ["EPI, Prenatal, TB, etc.", "Only TB", "Only Family Planning", "No program"], ans: 0 },
+                { q: "FHSIS aims to:", options: ["Minimize recording burden and provide useful data", "Replace all clinical records", "Eliminate reporting", "Increase paperwork"], ans: 0 },
+                { q: "Which agency is responsible for civil registration of births and deaths?", options: ["Local Civil Registrar", "DOH", "PNP", "DepEd"], ans: 0 },
+                { q: "Epidemiology and Surveillance Unit (ESU) is responsible for:", options: ["Surveillance of notifiable diseases and outbreak investigation", "Budgeting", "Building construction", "Staff hiring"], ans: 0 }
+            ] },
+            application: { title: 'Quiz 5: Application & Interpretation', next: 'mnemonics', questions: [
+                { q: "A line graph is best used to show:", options: ["Trends over time (e.g., IMR trend)", "Proportions", "Geographic distribution", "Comparisons of unrelated items"], ans: 0 },
+                { q: "Pie chart is appropriate for:", options: ["Proportionate mortality", "Incidence over time", "Spot mapping", "Age distribution bar graph"], ans: 0 },
+                { q: "A spot map is used to visualize:", options: ["Geographic clustering of cases", "Time trends", "Age distribution", "Budget allocation"], ans: 0 },
+                { q: "If a PHN observes rising incidence of diarrhea in a barangay, she should:", options: ["Initiate investigation and control measures", "Ignore the data", "Wait for national directive", "Stop all records"], ans: 0 },
+                { q: "Which measure is most useful for comparing mortality across regions with different age structures?", options: ["Age‑standardized rate", "Crude death rate", "Infant mortality rate", "Case fatality"], ans: 0 },
+                { q: "A PHN uses FHSIS data to evaluate a supplementation program. This is an example of:", options: ["Program monitoring and evaluation", "Clinical diagnosis", "Surgical planning", "Pharmacy management"], ans: 0 },
+                { q: "When a PHN calculates the dependency ratio, she uses:", options: ["(Pop 0-14 + 65+)/(Pop 15-64)", "Total births / population", "Deaths under 1 year", "Maternal deaths"], ans: 0 },
+                { q: "Which graphical tool would best show the leading causes of death in a community?", options: ["Bar graph (ranked) or pie chart", "Line graph", "Scatter plot", "Histogram only"], ans: 0 },
+                { q: "A PHN recommends strengthening immunization program after reviewing high measles incidence. This is using data for:", options: ["Program redirection", "Budget only", "Personnel hiring", "Building design"], ans: 0 },
+                { q: "The PHN's role in statistics includes all EXCEPT:", options: ["Performing open‑heart surgery", "Collecting and tabulating data", "Interpreting rates", "Recommending interventions"], ans: 0 }
+            ] }
+        };
+
+        // Build final 50-item exam (10 from each of 5 sections)
+        let finalQuestions = [];
+        for(let sec of ['intro','specific','morbidity','sources','application']) {
+            finalQuestions = finalQuestions.concat(quizzes[sec].questions.slice(0,10));
+        }
+        while(finalQuestions.length < 50) finalQuestions.push({ q: "The infant mortality rate in a community is 35/1,000. This means:", options: ["35 infants die per 1,000 live births", "35 total deaths per 1,000 population", "35 maternal deaths per 100,000", "35 deaths under 5 years per 1,000"], ans: 0 });
+        quizzes['final_quiz'] = { title: 'Final 50‑Item Exam: Vital Statistics & Epidemiology', next: null, questions: finalQuestions };
+
+        let currentQuiz = null;
+        function unlockFirstSection() { if(!unlockedSections.includes('intro')) { unlockedSections.push('intro'); updateSidebarUI(); } showSection('intro'); }
+        function showSection(id) {
+            if(!unlockedSections.includes(id) && id !== 'home') { alert("You must pass the previous section quiz (≥75%) to unlock this content."); return; }
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(id)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById('btn-'+id);
+            if(activeBtn) activeBtn.classList.add('active');
+            if(window.innerWidth < 768) document.getElementById('sidebar')?.classList.add('hidden');
+            document.querySelector('main').scrollTop = 0;
+        }
+        function updateSidebarUI() {
+            const all = ['home','intro','specific','morbidity','sources','application','mnemonics','final_quiz_sec'];
+            all.forEach(sec => {
+                const btn = document.getElementById('btn-'+sec);
+                if(!btn) return;
+                const lockIcon = btn.querySelector('.fa-lock'), mainIcon = btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home') {
+                    btn.classList.remove('locked-section');
+                    if(lockIcon) lockIcon.classList.add('hidden');
+                    if(mainIcon) mainIcon.classList.remove('hidden');
+                } else {
+                    btn.classList.add('locked-section');
+                    if(lockIcon) lockIcon.classList.remove('hidden');
+                    if(mainIcon) mainIcon.classList.add('hidden');
+                }
+            });
+        }
+        function openQuiz(sectionId) {
+            currentQuiz = sectionId;
+            const qd = quizzes[sectionId];
+            if(!qd) return;
+            document.getElementById('quiz-title').innerText = qd.title;
+            const container = document.getElementById('quiz-questions-container');
+            container.innerHTML = '';
+            qd.questions.forEach((q, idx) => {
+                let html = `<div class="bg-slate-50 p-4 rounded-xl border mb-4"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2">`;
+                q.options.forEach((opt, oi) => {
+                    html += `<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-stat"><span>${opt}</span></label>`;
+                });
+                html += `</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`;
+                container.innerHTML += html;
+            });
+            document.getElementById('quiz-submit-btn').classList.remove('hidden');
+            document.getElementById('quiz-result-container').classList.add('hidden');
+            document.getElementById('quiz-modal').classList.remove('hidden');
+        }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() {
+            const qd = quizzes[currentQuiz];
+            let score = 0;
+            for(let i=0; i<qd.questions.length; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                const isCorrect = selected && parseInt(selected.value) === qd.questions[i].ans;
+                if(isCorrect) score++;
+                const fbDiv = document.querySelector(`.feedback-${i}`);
+                if(fbDiv) {
+                    fbDiv.classList.remove('hidden');
+                    const correctAns = qd.questions[i].options[qd.questions[i].ans];
+                    if(isCorrect) { fbDiv.innerHTML = `<span class="text-green-700"><i class="fa-regular fa-circle-check"></i> Correct!</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-correct'); fbDiv.parentElement?.classList.remove('quiz-feedback-wrong'); }
+                    else { const selectedText = selected ? qd.questions[i].options[parseInt(selected.value)] : "No answer"; fbDiv.innerHTML = `<span class="text-red-700"><i class="fa-regular fa-circle-xmark"></i> Incorrect. Correct: ${correctAns}. Your answer: ${selectedText}</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-wrong'); fbDiv.parentElement?.classList.remove('quiz-feedback-correct'); }
+                }
+            }
+            const percent = (score/qd.questions.length)*100;
+            const resultDiv = document.getElementById('quiz-result-container');
+            const btn = document.getElementById('quiz-submit-btn');
+            btn.classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            if(percent >= 75) {
+                if(currentQuiz === 'final_quiz') {
+                    resultDiv.innerHTML = `<div class="text-amber-500 text-6xl text-center">🏆</div><h3 class="text-2xl font-black text-center">Mastery Achieved!</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><p class="text-center text-green-700">You are now proficient in Vital Statistics for public health nursing.</p><button onclick="closeQuiz()" class="mt-4 w-full bg-stat text-white py-2 rounded-lg">Close</button>`;
+                    return;
+                }
+                if(qd.next && !unlockedSections.includes(qd.next)) { unlockedSections.push(qd.next); if(qd.next === 'mnemonics') unlockedSections.push('final_quiz_sec'); updateSidebarUI(); }
+                resultDiv.innerHTML = `<div class="text-green-600 text-5xl text-center">✓</div><h3 class="text-2xl font-black text-center">Passed!</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><button onclick="closeQuiz(); showSection('${qd.next}')" class="mt-4 w-full bg-green-600 text-white py-2 rounded-lg">Unlock Next Section</button>`;
+            } else {
+                resultDiv.innerHTML = `<div class="text-red-500 text-5xl text-center">✗</div><h3 class="text-2xl font-black text-center">Failed</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%). Need 75%.</p><button onclick="openQuiz('${currentQuiz}')" class="mt-4 w-full bg-slate-600 text-white py-2 rounded-lg">Try Again</button>`;
+            }
+        }
+        function toggleRecallMode() {
+            const active = !document.body.classList.contains('recall-mode');
+            const toggle = document.getElementById('recall-toggle'), knob = document.getElementById('recall-knob');
+            if(active) { document.body.classList.add('recall-mode'); toggle.classList.add('bg-stat'); knob.classList.add('translate-x-6'); }
+            else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-stat'); knob.classList.remove('translate-x-6'); }
+        }
+        function toggleMobileMenu() { const s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded', () => { updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el => el.addEventListener('click', function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); })); });
+    </script>
+</body>
+</html>
